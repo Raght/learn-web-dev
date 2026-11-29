@@ -12,7 +12,12 @@ import { database } from "./database.js";
 // 0    — отвечать мгновенно (удобно при разработке)
 // 500  — полсекунды (видно «Загрузка…»)
 // 1500 — медленно
-const DELAY_MS = 500;
+const DELAY_SERVER_RESPONSE_MIN_MS = 500;
+const DELAY_SERVER_RESPONSE_MAX_MS = 1000;
+
+function getRandomInteger(min, max) {
+  return min + Math.floor(Math.random() * (max - min));
+}
 
 // Промис-обёртка для setTimeout — чтобы использовать await.
 function delay(ms) {
@@ -60,7 +65,7 @@ export default function apiMiddleware() {
         // Формат: { day, month, year }. Месяц — 0-индексный.
         // ------------------------------------------------------------------
         if (req.method === "GET" && req.url === "/api/booking/today") {
-          await delay(DELAY_MS);
+          await delay(getRandomInteger(DELAY_SERVER_RESPONSE_MIN_MS, DELAY_SERVER_RESPONSE_MAX_MS));
           return sendJson(res, 200, database.today);
         }
 
@@ -83,7 +88,7 @@ export default function apiMiddleware() {
         // ------------------------------------------------------------------
         const slotsMatch = req.url.match(/^\/api\/slots/);
         if (req.method === "GET" && slotsMatch) {
-          await delay(DELAY_MS);
+          await delay(getRandomInteger(DELAY_SERVER_RESPONSE_MIN_MS, DELAY_SERVER_RESPONSE_MAX_MS));
           const url = new URL(req.url, "http://localhost");
           const day = parseInt(url.searchParams.get("day"));
           const month = parseInt(url.searchParams.get("month"));

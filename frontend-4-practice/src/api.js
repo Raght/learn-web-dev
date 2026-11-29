@@ -16,7 +16,7 @@ async function request(url) {
       const data = await response.json();
       if (data && data.error) message = data.error;
     } catch (e) {
-      // Тело не JSON — оставляем базовый текст.
+      console.log(`Error in request ${url}: ${e}`);
     }
     throw new Error(message);
   }
